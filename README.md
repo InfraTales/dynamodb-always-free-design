@@ -76,7 +76,35 @@ We broke each key safeguard once on purpose: a read with `ConsistentRead: true`,
 
 ## Cost
 
-At the plan's size, capacity and storage cost $0 while the table stays under 25 GB and nothing else in the Region uses provisioned capacity. Two things can still bill: CloudWatch alarms that auto scaling creates, and point-in-time recovery if you turn it on. The numbers for both are in [docs/cost.md](docs/cost.md), along with when on-demand is cheaper.
+At the plan's size, capacity and storage cost $0 while the table stays under 25 GB and nothing else in the Region uses provisioned capacity. Two things can still bill: CloudWatch alarms that auto scaling creates, and point-in-time recovery if you turn it on. The numbers for both are in [docs/cost.md](docs/cost.md), along with when on-demand is cheaper. Prices were checked against the AWS Price List API on 2026-10-15 and the capacity costs are measured against DynamoDB Local; this stack has not been deployed to a real account, so the CloudWatch alarm count comes from AWS docs, not a bill.
+
+## When not to use this
+
+- Another provisioned table already uses part of the Region's 25 RCU / 25 WCU —
+  the allowance is shared per Region and payer account, so this plan no longer
+  fits as written.
+- Your workload is spiky or unpredictable: provisioned capacity throttles when a
+  burst passes the plan, where on-demand absorbs it (and bills per request).
+- You need point-in-time recovery, Streams beyond the free allowance, or more
+  than 25 GB of storage — each of those starts a bill; see
+  [docs/cost.md](docs/cost.md). Throttling behaviour and recovery steps are in
+  [docs/runbook.md](docs/runbook.md).
+
+## Part of the $0-on-AWS series
+
+Six InfraTales repos that each stay inside an AWS always-free allowance, with the
+settings that would start a bill called out:
+
+- [lambda-always-free-api](https://github.com/InfraTales/lambda-always-free-api)
+- **dynamodb-always-free-design** (this repo)
+- [cognito-free-auth](https://github.com/InfraTales/cognito-free-auth)
+- [aws-zero-spend-guardrails](https://github.com/InfraTales/aws-zero-spend-guardrails)
+- [free-scheduled-workflows](https://github.com/InfraTales/free-scheduled-workflows)
+- [free-tier-observability](https://github.com/InfraTales/free-tier-observability)
+
+The allowances are per account/Region and shared, so running several of these in
+one account means adding their usage together — each repo's `docs/cost.md` states
+what it consumes.
 
 ## More docs
 
@@ -94,4 +122,4 @@ The table has deletion protection and a retain policy, so the stack delete leave
 
 ---
 
-Created by Rahul Ladumor / InfraTales, under the MIT-0 license
+Created by [Rahul Ladumor](https://rahulladumor.com) / [InfraTales](https://github.com/InfraTales), under the MIT-0 license. More writing at [rahulladumor.com](https://rahulladumor.com).
